@@ -20,3 +20,9 @@ packages/
 *.nupkg
 *.snupkg
 project.lock.json
+########################################
+# SQLite
+########################################
+*.db
+*.db-wal
+*.db-shm
