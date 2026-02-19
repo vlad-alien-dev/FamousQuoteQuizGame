@@ -3,8 +3,8 @@ using Quiz.Api.Application.Abstractions;
 using Quiz.Api.Common.Exceptions;
 using Quiz.Api.Domain.Entities;
 using Quiz.Api.Domain.Enums;
-using Quiz.Api.DTOs.Quiz;
 using Quiz.Api.Infrastructure.Persistence;
+using Quiz.Api.Presentation.DTOs.Quiz;
 
 namespace Quiz.Api.Application.Quiz;
 
@@ -22,17 +22,32 @@ public sealed class QuizService : IQuizService
             throw new NotFoundException("User not found or disabled.");
 
         // Prefer unseen quotes for this user
-        var seenQuoteIds = _db.Attempts.Where(a => a.UserId == userId).Select(a => a.QuoteId);
+        var seenQuoteIds = _db.Attempts
+            .Where(a => a.UserId == userId)
+            .Select(a => a.QuoteId);
 
-        var quote = await _db.Quotes
-            .Where(q => !seenQuoteIds.Contains(q.Id))
-            .OrderBy(_ => Guid.NewGuid()) // simple random for SQLite; can be reassesed later
-            .FirstOrDefaultAsync();
+        IQueryable<Quote> pickFrom = _db.Quotes
+            .Where(q => !seenQuoteIds.Contains(q.Id));
 
-        quote ??= await _db.Quotes.OrderBy(_ => Guid.NewGuid()).FirstOrDefaultAsync();
+        var count = await pickFrom.CountAsync();
 
-        if (quote is null)
+        // Fallback: if user has seen everything, pick from all quotes
+        if (count == 0)
+        {
+            pickFrom = _db.Quotes;
+            count = await pickFrom.CountAsync();
+        }
+
+        if (count == 0)
             throw new NotFoundException("No quotes available.");
+
+        // Provider-safe "random": pick a random index, then Skip in a stable ordering
+        var index = _random.Next(count);
+
+        var quote = await pickFrom
+            .OrderBy(q => q.Id)
+            .Skip(index)
+            .FirstAsync();
 
         var attempt = new Attempt
         {
@@ -48,7 +63,6 @@ public sealed class QuizService : IQuizService
 
         if (mode == QuizMode.Binary)
         {
-            // 50/50 propose correct or wrong author
             var proposeCorrect = _random.Next(2) == 0;
             var proposed = proposeCorrect
                 ? quote.AuthorName
@@ -70,7 +84,6 @@ public sealed class QuizService : IQuizService
             };
         }
 
-        // Multiple choice: correct + 2 wrong authors
         var wrong1 = await GetRandomWrongAuthorAsync(quote.AuthorName);
         var wrong2 = await GetRandomWrongAuthorAsync(quote.AuthorName, exclude: new[] { wrong1 });
 
@@ -92,6 +105,7 @@ public sealed class QuizService : IQuizService
             Options = options
         };
     }
+
 
     public async Task<AnswerResultDto> SubmitAnswerAsync(SubmitAnswerDto dto)
     {

@@ -1,5 +1,5 @@
-﻿using Quiz.Api.DTOs.Quiz;
-using Quiz.Api.Domain.Enums;
+﻿using Quiz.Api.Domain.Enums;
+using Quiz.Api.Presentation.DTOs.Quiz;
 
 namespace Quiz.Api.Application.Abstractions;
 

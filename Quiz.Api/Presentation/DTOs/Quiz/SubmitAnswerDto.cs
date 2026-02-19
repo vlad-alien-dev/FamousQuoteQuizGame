@@ -1,4 +1,4 @@
-﻿namespace Quiz.Api.DTOs.Quiz;
+﻿namespace Quiz.Api.Presentation.DTOs.Quiz;
 
 public sealed class SubmitAnswerDto
 {
