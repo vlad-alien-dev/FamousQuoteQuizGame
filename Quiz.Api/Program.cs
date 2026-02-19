@@ -1,4 +1,7 @@
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Quiz.Api.Common.Errors;
+using Quiz.Api.Common.Exceptions;
 using Quiz.Api.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +22,33 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        var exceptionHandlerFeature = context.Features.Get<IExceptionHandlerFeature>();
+        var ex = exceptionHandlerFeature?.Error;
+
+        if (ex is null)
+        {
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            await context.Response.WriteAsJsonAsync(new ApiErrorResponse { Error = "An unexpected error occurred." });
+            return;
+        }
+
+        var (statusCode, message) = ex switch
+        {
+            NotFoundException nf => (StatusCodes.Status404NotFound, nf.Message),
+            ConflictException cf => (StatusCodes.Status409Conflict, cf.Message),
+            ArgumentException ae => (StatusCodes.Status400BadRequest, ae.Message),
+            _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred.")
+        };
+
+        context.Response.StatusCode = statusCode;
+        await context.Response.WriteAsJsonAsync(new ApiErrorResponse { Error = message});
+    });
+});
 
 app.UseHttpsRedirection();
 app.MapControllers();
