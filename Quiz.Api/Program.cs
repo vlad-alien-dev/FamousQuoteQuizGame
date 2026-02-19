@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Quiz.Api.Application.Abstractions;
+using Quiz.Api.Application.Quiz;
 using Quiz.Api.Common.Errors;
 using Quiz.Api.Common.Exceptions;
 using Quiz.Api.Infrastructure.Persistence;
@@ -14,6 +16,7 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
 {
     opt.UseSqlite(builder.Configuration.GetConnectionString("Default"));
 });
+builder.Services.AddScoped<IQuizService, QuizService>();
 
 var app = builder.Build();
 
