@@ -1,6 +1,6 @@
 ﻿using Quiz.Api.Domain.Enums;
 
-namespace Quiz.Api.Contracts.Quiz;
+namespace Quiz.Api.DTOs.Quiz;
 
 public sealed class QuizQuestionDto
 {

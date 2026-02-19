@@ -1,4 +1,4 @@
-﻿namespace Quiz.Api.Contracts.Quiz;
+﻿namespace Quiz.Api.DTOs.Quiz;
 
 public sealed class AnswerResultDto
 {
