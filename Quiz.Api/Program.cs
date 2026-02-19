@@ -16,6 +16,14 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
 {
     opt.UseSqlite(builder.Configuration.GetConnectionString("Default"));
 });
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("web", p =>
+        p.WithOrigins("http://localhost:5173")
+         .AllowAnyHeader()
+         .AllowAnyMethod());
+});
+
 builder.Services.AddScoped<IQuizService, QuizService>();
 
 var app = builder.Build();
@@ -52,8 +60,13 @@ app.UseExceptionHandler(errorApp =>
         await context.Response.WriteAsJsonAsync(new ApiErrorResponse { Error = message});
     });
 });
+app.UseCors("web");
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
 app.MapControllers();
 
 using (var scope = app.Services.CreateScope())
