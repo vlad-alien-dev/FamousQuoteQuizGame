@@ -1,8 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Quiz.Api.Common.Exceptions;
+using Quiz.Api.Contracts.Common;
 using Quiz.Api.Contracts.Quotes;
 using Quiz.Api.Domain.Entities;
 using Quiz.Api.Infrastructure.Persistence;
+using Quiz.Api.Presentation.DTOs.Quotes;
 
 namespace Quiz.Api.Application.Admin.Quotes;
 
@@ -10,6 +12,49 @@ public sealed class QuoteAdminService : IQuoteAdminService
 {
     private readonly AppDbContext _db;
     public QuoteAdminService(AppDbContext db) => _db = db;
+
+    public async Task<PagedResultDto<QuoteListItemDto>> ListAsync(QuoteListQuery q)
+    {
+        var query = _db.Quotes.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(q.Author))
+        {
+            var a = q.Author.Trim();
+            query = query.Where(x => x.AuthorName.Contains(a));
+        }
+
+        if (!string.IsNullOrWhiteSpace(q.Text))
+        {
+            var t = q.Text.Trim();
+            query = query.Where(x => x.Text.Contains(t));
+        }
+
+        query = ApplySort(query, q.SortBy, q.SortDir);
+
+        var total = await query.CountAsync();
+        var page = Math.Max(1, q.Page);
+        var pageSize = Math.Clamp(q.PageSize, 1, 100);
+
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(x => new QuoteListItemDto
+            {
+                Id = x.Id,
+                Text = x.Text,
+                AuthorName = x.AuthorName,
+                CreatedAtUtc = x.CreatedAtUtc
+            })
+            .ToListAsync();
+
+        return new PagedResultDto<QuoteListItemDto>
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            Total = total
+        };
+    }
 
 
     public async Task<QuoteListItemDto> CreateAsync(UpsertQuoteDto dto)

@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Quiz.Api.Application.Admin.Quotes;
+using Quiz.Api.Contracts.Common;
 using Quiz.Api.Contracts.Quotes;
+using Quiz.Api.Presentation.DTOs.Quotes;
+using Quiz.Api.Presentation.DTOs.Users;
 
 namespace Quiz.Api.Controllers;
 
@@ -11,7 +14,9 @@ public sealed class QuotesController : ControllerBase
     private readonly IQuoteAdminService _svc;
     public QuotesController(IQuoteAdminService svc) => _svc = svc;
 
-    // TODO: GetList    
+    [HttpGet]
+    public async Task<ActionResult<PagedResultDto<QuoteListItemDto>>> List([FromQuery] QuoteListQuery q)
+       => Ok(await _svc.ListAsync(q));
 
     [HttpPost]
     public async Task<ActionResult<QuoteListItemDto>> Create([FromBody] UpsertQuoteDto dto)

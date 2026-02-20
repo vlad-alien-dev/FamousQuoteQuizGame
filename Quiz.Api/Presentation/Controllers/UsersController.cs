@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Quiz.Api.Application.Admin.Users;
+using Quiz.Api.Contracts.Common;
 using Quiz.Api.Contracts.Users;
 using Quiz.Api.Presentation.DTOs.Users;
 
@@ -12,8 +13,9 @@ public sealed class UsersController : ControllerBase
     private readonly IUserAdminService _svc;
     public UsersController(IUserAdminService svc) => _svc = svc;
 
-    //[HttpGet]
-    // TODO: add GetList
+    [HttpGet]
+    public async Task<ActionResult<PagedResultDto<UserListItemDto>>> List([FromQuery] UserListQuery q)
+        => Ok(await _svc.ListAsync(q));
 
     [HttpPost]
     public async Task<ActionResult<UserListItemDto>> Create([FromBody] UpsertUserDto dto)

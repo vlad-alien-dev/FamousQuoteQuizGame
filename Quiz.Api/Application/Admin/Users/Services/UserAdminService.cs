@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Quiz.Api.Common.Exceptions;
+using Quiz.Api.Contracts.Common;
 using Quiz.Api.Contracts.Users;
 using Quiz.Api.Domain.Entities;
 using Quiz.Api.Infrastructure.Persistence;
@@ -11,6 +12,46 @@ public sealed class UserAdminService : IUserAdminService
 {
     private readonly AppDbContext _db;
     public UserAdminService(AppDbContext db) => _db = db;
+    public async Task<PagedResultDto<UserListItemDto>> ListAsync(UserListQuery q)
+    {
+        var query = _db.Users.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(q.Search))
+        {
+            var s = q.Search.Trim();
+            query = query.Where(u => u.Name.Contains(s) || u.Email.Contains(s));
+        }
+
+        if (q.IsDisabled is not null)
+            query = query.Where(u => u.IsDisabled == q.IsDisabled.Value);
+
+        query = ApplySort(query, q.SortBy, q.SortDir);
+
+        var total = await query.CountAsync();
+        var page = Math.Max(1, q.Page);
+        var pageSize = Math.Clamp(q.PageSize, 1, 100);
+
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(u => new UserListItemDto
+            {
+                Id = u.Id,
+                Name = u.Name,
+                Email = u.Email,
+                IsDisabled = u.IsDisabled,
+                CreatedAtUtc = u.CreatedAtUtc
+            })
+            .ToListAsync();
+
+        return new PagedResultDto<UserListItemDto>
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            Total = total
+        };
+    }
 
     public async Task<UserListItemDto> CreateAsync(UpsertUserDto dto)
     {

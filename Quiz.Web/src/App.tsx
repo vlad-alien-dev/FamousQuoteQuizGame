@@ -3,6 +3,8 @@ import QuizPage from "./pages/QuizPage";
 import SettingsPage from "./pages/SettingsPage";
 import AdminLayout from "./pages/admin/AdminLayout";
 import UsersPage from "./pages/admin/UsersPage";
+import QuotesPage from "./pages/admin/QuotesPage";
+import AttemptsPage from "./pages/admin/AttemptsPage";
 
 function QuizWrapper() {
   const nav = useNavigate();
@@ -22,7 +24,8 @@ export default function App() {
 
       <Route path="/admin" element={<AdminLayout />}>
         <Route path="users" element={<UsersPage />} />
-        {/* next step: quotes + attempts */}
+        <Route path="quotes" element={<QuotesPage />} />
+        <Route path="attempts" element={<AttemptsPage />} />
       </Route>
     </Routes>
   );
