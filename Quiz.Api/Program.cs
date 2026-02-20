@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Quiz.Api.Application.Abstractions;
+using Quiz.Api.Application.Admin.Attempts;
 using Quiz.Api.Application.Admin.Quotes;
 using Quiz.Api.Application.Admin.Users;
 using Quiz.Api.Application.Quiz;
@@ -29,6 +30,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddScoped<IQuizService, QuizService>();
 builder.Services.AddScoped<IUserAdminService, UserAdminService>();
 builder.Services.AddScoped<IQuoteAdminService, QuoteAdminService>();
+builder.Services.AddScoped<IAttemptAdminService, AttemptAdminService>();
 
 var app = builder.Build();
 
