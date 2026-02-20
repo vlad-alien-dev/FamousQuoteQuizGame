@@ -122,7 +122,6 @@ export default function UsersPage() {
           </select>
         </div>
 
-        <button onClick={openCreate}>New User</button>
       </div>
 
       {/* "Modal" area */}
