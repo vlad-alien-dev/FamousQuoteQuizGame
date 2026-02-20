@@ -47,9 +47,8 @@ public class AppDbContext : DbContext
                 .WithMany(q => q.Attempts)
                 .HasForeignKey(x => x.QuoteId);
 
-            b.HasIndex(x => x.UserId);
+            b.HasIndex(x => new { x.UserId, x.AnsweredAtUtc });
             b.HasIndex(x => x.QuoteId);
-            b.HasIndex(x => x.AnsweredAtUtc);
         });
     }
 }
