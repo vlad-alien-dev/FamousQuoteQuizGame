@@ -56,11 +56,9 @@ namespace Quiz.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AnsweredAtUtc");
-
                     b.HasIndex("QuoteId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "AnsweredAtUtc");
 
                     b.ToTable("Attempts");
                 });
