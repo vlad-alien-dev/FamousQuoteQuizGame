@@ -99,8 +99,6 @@ export default function QuotesPage() {
           <div style={{ fontSize: 12, opacity: 0.7 }}>Text filter</div>
           <input value={text} onChange={(e) => (setPage(1), setText(e.target.value))} />
         </div>
-
-        <button onClick={openCreate}>New Quote</button>
       </div>
 
       <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 8, marginBottom: 12 }}>
